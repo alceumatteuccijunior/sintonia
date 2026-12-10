@@ -365,16 +365,18 @@ include 'includes/header.php';
             <div class="w-full max-w-5xl" id="report-container">
                 
                 <!-- Cabeçalho do Relatório -->
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 animate-slide-up gap-4">
-                    <div>
-                        <h1 class="text-3xl font-bold tracking-tight mb-2 text-slate-800 flex items-center gap-3">
-                            Relatório Pedagógico e de Desempenho
-                            <button onclick="openHelpModal('Relatório de Desempenho da Sprint', 'Analise detalhadamente o desempenho da turma nesta prova.<br><br><b>O que você pode fazer:</b><br>- Ver o ranking de notas da turma.<br>- Identificar rapidamente a taxa de acertos por questão para focar nas deficiências.<br>- Clicar em <b>Ver Detalhes</b> no nome de um aluno para ver exatamente o que ele acertou/errou e o tempo de prova.<br>- Gerar o plano de aula com a Inteligência Artificial (IA Corretiva).')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 hover:text-senai-blue hover:bg-blue-50 transition-colors shadow-inner no-print" title="Como Usar">
-                                <i class="ph-bold ph-question text-lg"></i>
-                            </button>
-                        </h1>
-                        <p class="text-slate-500 font-medium">Sprint: <strong class="text-senai-blue"><?= htmlspecialchars($sprint['name']) ?></strong> • Turma: <strong><?= htmlspecialchars($sprint['class_name']) ?></strong></p>
-                        <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 no-print shadow-sm">
+                <div class="mb-8 animate-slide-up relative z-30">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h1 class="text-2xl md:text-3xl font-bold tracking-tight mb-1.5 text-slate-800 flex items-center gap-3">
+                                Relatório Pedagógico e de Desempenho
+                                <button onclick="openHelpModal('Relatório de Desempenho da Sprint', 'Analise detalhadamente o desempenho da turma nesta prova.<br><br><b>O que você pode fazer:</b><br>- Ver o ranking de notas da turma.<br>- Identificar rapidamente a taxa de acertos por questão para focar nas deficiências.<br>- Clicar em <b>Ver Detalhes</b> no nome de um aluno para ver exatamente o que ele acertou/errou e o tempo de prova.<br>- Gerar o plano de aula com a Inteligência Artificial (IA Corretiva).')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 hover:text-senai-blue hover:bg-blue-50 transition-colors shadow-inner no-print shrink-0" title="Como Usar">
+                                    <i class="ph-bold ph-question text-lg"></i>
+                                </button>
+                            </h1>
+                            <p class="text-slate-500 font-medium">Sprint: <strong class="text-senai-blue"><?= htmlspecialchars($sprint['name']) ?></strong> • Turma: <strong><?= htmlspecialchars($sprint['class_name']) ?></strong></p>
+                        </div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 no-print shadow-sm self-start md:self-center shrink-0">
                             <span id="live-pulse-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                             <span id="live-status-text">Ao Vivo (5s) • Atualizado às <?= date('H:i:s') ?></span>
                             <button type="button" id="btn-toggle-live" onclick="toggleLiveRefresh()" class="ml-1 px-2 py-0.5 rounded-md bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold transition-colors">
@@ -382,44 +384,116 @@ include 'includes/header.php';
                             </button>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-3 no-print">
-                        <button id="expand-all-btn" onclick="document.querySelectorAll('details').forEach(d => d.open = true)" class="bg-slate-200 text-slate-700 hover:bg-slate-300 px-4 py-2 rounded-xl font-bold shadow-sm transition-all text-sm flex items-center gap-2">
-                            <i class="ph-bold ph-arrows-out-line-vertical"></i> Expandir Tudo
-                        </button>
-                        <a href="sprint_feedback_toggle.php?id=<?= $sprint_id ?>" class="px-4 py-2 rounded-xl font-bold shadow-sm transition-all text-sm flex items-center gap-2 <?= $sprint['feedback_released'] ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-green-500 hover:bg-green-600 text-white' ?>">
-                            <?php if($sprint['feedback_released']): ?>
-                                <i class="ph-bold ph-lock"></i> Bloquear Gabarito
-                            <?php else: ?>
-                                <i class="ph-bold ph-lock-open"></i> Liberar Gabarito
-                            <?php endif; ?>
-                        </a>
-                        <a href="sprint_review_teacher.php?id=<?= $sprint_id ?>" target="_blank" class="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-xl font-bold shadow-sm transition-all text-sm flex items-center gap-2">
-                            <i class="ph-bold ph-projector-screen-chart"></i> Modo Projetor
-                        </a>
-                        <button id="ai-btn" onclick="generateAIPlan()" class="bg-senai-orange text-white px-4 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2 group">
-                            <i class="ph-bold ph-magic-wand group-hover:rotate-12 transition-transform"></i> IA Corretiva
-                        </button>
-                        <a href="sprint_report_slides.php?id=<?= $sprint_id ?>" target="_blank" class="bg-senai-cyan text-white px-4 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2">
-                            <i class="ph-bold ph-presentation-chart"></i> Slides (IA)
-                        </a>
-                        <a href="exam_print_senai.php?sprint_id=<?= $sprint_id ?>" target="_blank" class="bg-[#004b8d] hover:bg-[#003a6e] text-white px-4 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2" title="Abrir prova formatada para impressão/PDF no padrão oficial SENAI">
-                            <i class="ph-bold ph-file-pdf"></i> Prova PDF (SENAI)
-                        </a>
-                        <a href="sprint_export_word.php?id=<?= $sprint_id ?>" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2">
-                            <i class="ph-bold ph-file-doc"></i> Exportar Word (MSEP)
-                        </a>
-                        <a href="sprint_export_excel.php?id=<?= $sprint_id ?>&type=individual" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2" title="Exportar resultados em Excel nos moldes do SIAC (Desempenho Individual - somente respondentes)">
-                            <i class="ph-bold ph-file-xls"></i> Excel Individual
-                        </a>
-                        <a href="sprint_export_excel.php?id=<?= $sprint_id ?>&type=competencia" class="bg-green-700 hover:bg-green-800 text-white px-4 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2" title="Exportar resultados em Excel nos moldes do SIAC (Desempenho por Competência - somente respondentes)">
-                            <i class="ph-bold ph-table"></i> Excel Competências
-                        </a>
-                        <a href="sprint_report_pdf.php?sprint_id=<?= $sprint_id ?>&auto_print=1" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2" title="Abre todas as Devolutivas Individuais dos alunos juntas em um único PDF contínuo">
-                            <i class="ph-bold ph-files"></i> PDF Todos os Alunos
-                        </a>
-                        <button id="print-btn" onclick="document.querySelectorAll('details').forEach(d => d.open = true); window.print();" class="bg-slate-700 text-white px-4 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2">
-                            <i class="ph-bold ph-printer"></i> Imprimir PDF
-                        </button>
+
+                    <!-- Barra de Ações Híbrida (Ações diretas + Menus agrupados por função) -->
+                    <div class="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-2xl p-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2.5 no-print">
+                        <!-- Grupo Esquerdo: Condução da Aula & IA -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a href="sprint_feedback_toggle.php?id=<?= $sprint_id ?>" class="px-3.5 py-2 rounded-xl font-bold shadow-sm transition-all text-sm flex items-center gap-2 <?= $sprint['feedback_released'] ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-green-500 hover:bg-green-600 text-white' ?>">
+                                <?php if($sprint['feedback_released']): ?>
+                                    <i class="ph-bold ph-lock"></i> Bloquear Gabarito
+                                <?php else: ?>
+                                    <i class="ph-bold ph-lock-open"></i> Liberar Gabarito
+                                <?php endif; ?>
+                            </a>
+                            <a href="sprint_review_teacher.php?id=<?= $sprint_id ?>" target="_blank" class="bg-indigo-500 hover:bg-indigo-600 text-white px-3.5 py-2 rounded-xl font-bold shadow-sm transition-all text-sm flex items-center gap-2">
+                                <i class="ph-bold ph-projector-screen-chart"></i> Modo Projetor
+                            </a>
+                            <button id="ai-btn" onclick="generateAIPlan()" class="bg-senai-orange text-white px-3.5 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2 group">
+                                <i class="ph-bold ph-magic-wand group-hover:rotate-12 transition-transform"></i> IA Corretiva
+                            </button>
+                            <a href="sprint_report_slides.php?id=<?= $sprint_id ?>" target="_blank" class="bg-senai-cyan text-white px-3.5 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2">
+                                <i class="ph-bold ph-presentation-chart"></i> Slides (IA)
+                            </a>
+                        </div>
+
+                        <!-- Grupo Direito: Planilhas SIAC, Documentos/PDF e Exibição -->
+                        <div class="flex flex-wrap items-center gap-2 md:pl-2.5 md:border-l border-slate-200/80">
+                            <!-- Dropdown Planilhas SIAC -->
+                            <div class="relative" data-report-menu>
+                                <button type="button" onclick="toggleReportMenu('menu-siac', this)" aria-expanded="false" aria-controls="menu-siac" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2">
+                                    <i class="ph-bold ph-file-xls"></i> Planilhas SIAC
+                                    <i class="ph-bold ph-caret-down text-xs opacity-80"></i>
+                                </button>
+                                <div id="menu-siac" class="hidden absolute left-0 md:left-auto md:right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50">
+                                    <div class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                                        Excel (.xlsx) • Somente respondentes
+                                    </div>
+                                    <a href="sprint_export_excel.php?id=<?= $sprint_id ?>&type=individual" onclick="closeAllReportMenus()" class="flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-teal-50 text-slate-700 transition-colors group">
+                                        <span class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                                            <i class="ph-bold ph-file-xls text-base"></i>
+                                        </span>
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-800 group-hover:text-teal-700">Excel Individual</div>
+                                            <div class="text-[11px] text-slate-500">Resumo, notas por aluno e registros</div>
+                                        </div>
+                                    </a>
+                                    <a href="sprint_export_excel.php?id=<?= $sprint_id ?>&type=competencia" onclick="closeAllReportMenus()" class="flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-green-50 text-slate-700 transition-colors group">
+                                        <span class="w-8 h-8 rounded-lg bg-green-700 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                                            <i class="ph-bold ph-table text-base"></i>
+                                        </span>
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-800 group-hover:text-green-800">Excel Competências</div>
+                                            <div class="text-[11px] text-slate-500">Cruzamento, itens e detalhes por capacidade</div>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Dropdown Documentos & PDFs -->
+                            <div class="relative" data-report-menu>
+                                <button type="button" onclick="toggleReportMenu('menu-docs', this)" aria-expanded="false" aria-controls="menu-docs" class="bg-[#004b8d] hover:bg-[#003a6e] text-white px-3.5 py-2 rounded-xl font-bold shadow-sm hover:shadow-md transition-all text-sm flex items-center gap-2">
+                                    <i class="ph-bold ph-files"></i> Documentos & PDF
+                                    <i class="ph-bold ph-caret-down text-xs opacity-80"></i>
+                                </button>
+                                <div id="menu-docs" class="hidden absolute left-0 md:left-auto md:right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50">
+                                    <div class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                                        Provas, Devolutivas e Impressão
+                                    </div>
+                                    <a href="sprint_report_pdf.php?sprint_id=<?= $sprint_id ?>&auto_print=1" target="_blank" onclick="closeAllReportMenus()" class="flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-emerald-50 text-slate-700 transition-colors group">
+                                        <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                                            <i class="ph-bold ph-files text-base"></i>
+                                        </span>
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-800 group-hover:text-emerald-700">PDF Todos os Alunos</div>
+                                            <div class="text-[11px] text-slate-500">Devolutivas individuais unificadas</div>
+                                        </div>
+                                    </a>
+                                    <a href="exam_print_senai.php?sprint_id=<?= $sprint_id ?>" target="_blank" onclick="closeAllReportMenus()" class="flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-blue-50 text-slate-700 transition-colors group">
+                                        <span class="w-8 h-8 rounded-lg bg-[#004b8d] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                                            <i class="ph-bold ph-file-pdf text-base"></i>
+                                        </span>
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-800 group-hover:text-[#004b8d]">Prova PDF (SENAI)</div>
+                                            <div class="text-[11px] text-slate-500">Caderno de prova formatado para impressão</div>
+                                        </div>
+                                    </a>
+                                    <a href="sprint_export_word.php?id=<?= $sprint_id ?>" onclick="closeAllReportMenus()" class="flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-blue-50 text-slate-700 transition-colors group">
+                                        <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                                            <i class="ph-bold ph-file-doc text-base"></i>
+                                        </span>
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-800 group-hover:text-blue-700">Exportar Word (MSEP)</div>
+                                            <div class="text-[11px] text-slate-500">Relatório completo editável (.doc)</div>
+                                        </div>
+                                    </a>
+                                    <div class="my-1 border-t border-slate-100"></div>
+                                    <button type="button" id="print-btn" onclick="closeAllReportMenus(); document.querySelectorAll('details').forEach(d => d.open = true); window.print();" class="w-full text-left flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-100 text-slate-700 transition-colors group">
+                                        <span class="w-8 h-8 rounded-lg bg-slate-700 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                                            <i class="ph-bold ph-printer text-base"></i>
+                                        </span>
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-800">Imprimir PDF (Tela)</div>
+                                            <div class="text-[11px] text-slate-500">Expande detalhes e imprime este relatório</div>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button id="expand-all-btn" onclick="document.querySelectorAll('details').forEach(d => d.open = true)" class="bg-slate-200 text-slate-700 hover:bg-slate-300 px-3.5 py-2 rounded-xl font-bold shadow-sm transition-all text-sm flex items-center gap-2">
+                                <i class="ph-bold ph-arrows-out-line-vertical"></i> Expandir Tudo
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -1003,6 +1077,43 @@ include 'includes/header.php';
                 cont.innerHTML = `<div class="text-red-500 font-bold">Falha na comunicação com a API.</div>`;
             });
     }
+
+    // =========================================================
+    // MENUS DROPDOWN DE EXPORTAÇÃO / DOCUMENTOS NA BARRA DE AÇÕES
+    // =========================================================
+    function closeAllReportMenus(exceptId = null) {
+        document.querySelectorAll('[data-report-menu]').forEach(wrap => {
+            const btn = wrap.querySelector('button[aria-controls]');
+            const menu = wrap.querySelector('[id^="menu-"]');
+            if (!menu) return;
+            if (exceptId && menu.id === exceptId) return;
+            menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    function toggleReportMenu(menuId, triggerBtn) {
+        const menu = document.getElementById(menuId);
+        if (!menu) return;
+        const willOpen = menu.classList.contains('hidden');
+        closeAllReportMenus(willOpen ? menuId : null);
+        menu.classList.toggle('hidden', !willOpen);
+        if (triggerBtn) {
+            triggerBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        }
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-report-menu]')) {
+            closeAllReportMenus();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeAllReportMenus();
+        }
+    });
 
     // =========================================================
     // ATUALIZAÇÃO AUTOMÁTICA EM TEMPO REAL (A CADA 5 SEGUNDOS)
