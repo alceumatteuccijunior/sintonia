@@ -194,22 +194,28 @@ class PureXlsxWriter
             $files["xl/worksheets/sheet{$sheetNo}.xml"] = $this->buildSheetXml($sheet);
         }
 
+        if (function_exists('gzdeflate')) {
+            return self::buildZipBinary($files);
+        }
+
         if (!$forcePureZip && class_exists('ZipArchive')) {
             $tmpFile = tempnam(sys_get_temp_dir(), 'xlsx_');
             if ($tmpFile !== false) {
+                $tmpZip = $tmpFile . '.xlsx';
+                @unlink($tmpFile);
                 $zip = new ZipArchive();
-                if ($zip->open($tmpFile, ZipArchive::OVERWRITE | ZipArchive::CREATE) === true) {
+                if ($zip->open($tmpZip, ZipArchive::CREATE) === true) {
                     foreach ($files as $path => $content) {
                         $zip->addFromString($path, $content);
                     }
                     $zip->close();
-                    $bin = file_get_contents($tmpFile);
-                    @unlink($tmpFile);
+                    $bin = file_get_contents($tmpZip);
+                    @unlink($tmpZip);
                     if ($bin !== false) {
                         return $bin;
                     }
                 }
-                @unlink($tmpFile);
+                @unlink($tmpZip);
             }
         }
 
@@ -1348,11 +1354,7 @@ if (!defined('SPRINT_EXPORT_EXCEL_LIB_ONLY')) {
 
     // Questões da Sprint com Unidade Curricular e descrição oficial da capacidade
     $stmtQ = $pdo->prepare("
-        SELECT q.id,
-               q.external_code,
-               q.capacity,
-               q.difficulty,
-               q.module_id,
+        SELECT q.*,
                sq.order_num,
                m.name AS module_name,
                co_m.name AS module_course_name,
@@ -1390,7 +1392,6 @@ if (!defined('SPRINT_EXPORT_EXCEL_LIB_ONLY')) {
     $stmtAtt = $pdo->prepare("
         SELECT a.id,
                a.student_id,
-               a.status,
                a.started_at,
                a.completed_at,
                u.name AS student_name,
@@ -1400,13 +1401,13 @@ if (!defined('SPRINT_EXPORT_EXCEL_LIB_ONLY')) {
         JOIN users u ON a.student_id = u.id
         WHERE a.sprint_id = ?
           AND (
-              a.status = 'completed'
+              a.completed_at IS NOT NULL
               OR EXISTS (
                   SELECT 1 FROM student_answers sa
                   WHERE sa.sprint_id = a.sprint_id AND sa.student_id = a.student_id
               )
           )
-        ORDER BY (a.status = 'completed') DESC, a.id DESC
+        ORDER BY (a.completed_at IS NOT NULL) DESC, a.id DESC
     ");
     $stmtAtt->execute([$sprint_id]);
     $attempts = [];
