@@ -351,6 +351,7 @@ try {
             $capacity['accuracy'] = $capacity['answer_count'] > 0
                 ? round(($capacity['correct_count'] / $capacity['answer_count']) * 100, 1)
                 : null;
+            $capacity['name'] = (string) $capacity['capacity'];
             $capacity['type'] = 'capacity';
         }
         unset($capacity);
